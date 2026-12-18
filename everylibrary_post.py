@@ -41,6 +41,8 @@ from pathlib import Path
 import requests
 from atproto import Client, client_utils, exceptions, models
 
+import everylibrary_places
+
 DATA        = Path(__file__).parent / 'data'
 MANIFEST    = DATA / 'uk_libraries_images.csv'
 STATE_FILE  = DATA / 'post_state.json'
@@ -354,9 +356,12 @@ def build_post(row):
     if address:
         tb.text(address + '\n')
 
-    lat, lon = (row.get('lat') or '').strip(), (row.get('lon') or '').strip()
-    if lat and lon:
-        tb.link('📍 Map', f'https://www.google.com/maps?q={lat},{lon}')
+    # Google's own entry for the library where one matches on postcode, else the
+    # coordinate pin (everylibrary_places.py). Never raises: any lookup failure
+    # leaves the pin, exactly as before.
+    map_link = everylibrary_places.map_url(row, library_id(row))
+    if map_link:
+        tb.link('📍 Map', map_link)
         tb.text('\n')
 
     place = short_place(row['authority'])

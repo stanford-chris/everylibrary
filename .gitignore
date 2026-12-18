@@ -30,3 +30,7 @@ __pycache__/
 .DS_Store
 data/*.log
 data/post_state.json.*
+
+# Google place IDs matched at posting time (everylibrary_places.py). Regenerable.
+data/google_places.json
+data/google_places.json.tmp
